@@ -1,0 +1,64 @@
+services:
+  # PostgreSQL Database
+  - type: pserv
+    name: user-management-db
+    env: docker
+    plan: starter
+    region: oregon
+    databases:
+      - name: laravel_db
+        user: laravel_user
+
+  # Web Application
+  - type: web
+    name: user-management-app
+    env: docker
+    region: oregon
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: "User Management Dashboard"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        fromService:
+          type: web
+          name: user-management-app
+          property: host
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: user-management-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: user-management-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: user-management-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: user-management-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: user-management-db
+          property: password
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
